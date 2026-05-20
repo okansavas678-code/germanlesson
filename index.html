@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TELC B1 — Almanca Zarf Egzersizleri</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #ffffff;
+    --bg2: #f5f4f0;
+    --bg3: #eeede9;
+    --text: #1a1a18;
+    --text2: #6b6a66;
+    --border: rgba(0,0,0,0.12);
+    --border2: rgba(0,0,0,0.22);
+    --blue-bg: #E6F1FB;
+    --blue-text: #0C447C;
+    --green-bg: #EAF3DE;
+    --green-text: #27500A;
+    --red-bg: #FCEBEB;
+    --red-text: #791F1F;
+    --amber-bg: #FAEEDA;
+    --amber-text: #633806;
+    --radius: 8px;
+    --radius-lg: 12px;
+  }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg3); color: var(--text); min-height: 100vh; }
+
+  header { background: var(--bg); border-bottom: 0.5px solid var(--border); padding: 1.25rem 2rem; display: flex; align-items: center; gap: 1rem; }
+  header h1 { font-size: 18px; font-weight: 500; }
+  header p { font-size: 13px; color: var(--text2); }
+
+  .tab-bar { background: var(--bg); border-bottom: 0.5px solid var(--border); padding: 0 2rem; display: flex; gap: 4px; overflow-x: auto; }
+  .tab { padding: 12px 18px; font-size: 13px; font-weight: 500; color: var(--text2); cursor: pointer; border-bottom: 2px solid transparent; white-space: nowrap; background: none; border-top: none; border-left: none; border-right: none; }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--blue-text); border-bottom-color: #378ADD; }
+
+  .section { display: none; padding: 2rem; max-width: 760px; margin: 0 auto; }
+  .section.active { display: block; }
+
+  .section-title { font-size: 20px; font-weight: 500; margin-bottom: 6px; }
+  .section-sub { font-size: 14px; color: var(--text2); margin-bottom: 1.5rem; }
+
+  .word-bank { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 1.5rem; padding: 14px 16px; background: var(--bg2); border-radius: var(--radius-lg); border: 0.5px solid var(--border); }
+  .word-bank-label { width: 100%; font-size: 12px; font-weight: 500; color: var(--text2); margin-bottom: 4px; }
+  .word-chip { padding: 5px 14px; border-radius: 20px; background: var(--bg); border: 0.5px solid var(--border2); font-size: 13px; font-weight: 500; color: var(--text); cursor: pointer; user-select: none; transition: opacity 0.15s, outline 0.1s; }
+  .word-chip.used { opacity: 0.3; cursor: default; }
+  .word-chip.selected { outline: 2px solid #378ADD; }
+
+  .ex-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 1.5rem; }
+  .ex-item { display: flex; align-items: center; gap: 8px; font-size: 14px; flex-wrap: wrap; background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 10px 14px; }
+  .ex-num { font-size: 12px; font-weight: 500; color: var(--text2); min-width: 20px; }
+  .drop-zone { display: inline-flex; align-items: center; justify-content: center; min-width: 130px; height: 30px; border-bottom: 1.5px solid var(--border2); padding: 0 8px; font-size: 14px; font-weight: 500; color: var(--blue-text); cursor: pointer; transition: background 0.1s; }
+  .drop-zone:hover { background: var(--bg2); }
+  .drop-zone.correct { border-color: #3B6D11; color: var(--green-text); background: var(--green-bg); border-radius: 4px; }
+  .drop-zone.wrong { border-color: #A32D2D; color: var(--red-text); background: var(--red-bg); border-radius: 4px; }
+  .drop-zone.empty-hint { border-color: #BA7517; color: var(--amber-text); }
+  .tr-line { font-size: 12px; color: var(--text2); width: 100%; margin-top: 2px; font-style: italic; }
+
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1rem; }
+  .btn { padding: 8px 18px; border-radius: var(--radius); border: 0.5px solid var(--border2); background: var(--bg); color: var(--text2); font-size: 13px; cursor: pointer; transition: background 0.1s; }
+  .btn:hover { background: var(--bg2); color: var(--text); }
+  .btn.primary { background: var(--blue-bg); color: var(--blue-text); border-color: #85B7EB; font-weight: 500; }
+  .btn.primary:hover { background: #B5D4F4; }
+
+  .result-bar { font-size: 14px; font-weight: 500; padding: 10px 14px; border-radius: var(--radius); background: var(--bg2); display: none; margin-bottom: 1rem; }
+
+  .score-panel { display: none; background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 1.25rem 1.5rem; margin-bottom: 1.5rem; }
+  .score-panel.visible { display: block; }
+  .score-big { font-size: 32px; font-weight: 500; }
+  .score-label { font-size: 13px; color: var(--text2); margin-top: 2px; }
+
+  .progress-wrap { margin-bottom: 1.5rem; }
+  .progress-label { font-size: 12px; color: var(--text2); margin-bottom: 6px; display: flex; justify-content: space-between; }
+  .progress-bar { height: 4px; background: var(--bg3); border-radius: 2px; overflow: hidden; }
+  .progress-fill { height: 100%; background: #378ADD; border-radius: 2px; transition: width 0.3s; }
+
+  @media (max-width: 600px) {
+    header { padding: 1rem; }
+    .tab-bar { padding: 0 1rem; }
+    .section { padding: 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>TELC B1 — Almanca Zarf Egzersizleri</h1>
+    <p>4 egzersiz · Sıklık · Zaman · Derece/Miktar · Kiplik</p>
+  </div>
+</header>
+
+<div class="tab-bar">
+  <button class="tab active" onclick="showTab(0)">Sıklık zarfları</button>
+  <button class="tab" onclick="showTab(1)">Zaman zarfları</button>
+  <button class="tab" onclick="showTab(2)">Derece / Miktar</button>
+  <button class="tab" onclick="showTab(3)">Kiplik zarfları</button>
+</div>
+
+<!-- SECTION 0: SIKLIK -->
+<div class="section active" id="sec-0">
+  <div class="section-title">Sıklık zarfları</div>
+  <div class="section-sub">immer · meistens · oft · manchmal · selten · fast nie · nie · ab und zu · regelmäßig · täglich · wöchentlich · gelegentlich</div>
+  <div class="word-bank" id="bank-0">
+    <div class="word-bank-label">Kelime bankası — tıkla, sonra boşluğa yerleştir</div>
+  </div>
+  <div class="ex-list" id="list-0"></div>
+  <div class="btn-row">
+    <button class="btn primary" onclick="checkAll(0)">Kontrol et</button>
+    <button class="btn" onclick="showAnswers(0)">Cevapları göster</button>
+    <button class="btn" onclick="resetEx(0)">Sıfırla</button>
+  </div>
+  <div class="result-bar" id="result-0"></div>
+</div>
+
+<!-- SECTION 1: ZAMAN -->
+<div class="section" id="sec-1">
+  <div class="section-title">Zaman zarfları</div>
+  <div class="section-sub">früher · heutzutage · bald · sofort · noch · schon · erst · seitdem · inzwischen · danach</div>
+  <div class="word-bank" id="bank-1">
+    <div class="word-bank-label">Kelime bankası — tıkla, sonra boşluğa yerleştir</div>
+  </div>
+  <div class="ex-list" id="list-1"></div>
+  <div class="btn-row">
+    <button class="btn primary" onclick="checkAll(1)">Kontrol et</button>
+    <button class="btn" onclick="showAnswers(1)">Cevapları göster</button>
+    <button class="btn" onclick="resetEx(1)">Sıfırla</button>
+  </div>
+  <div class="result-bar" id="result-1"></div>
+</div>
+
+<!-- SECTION 2: DERECE -->
+<div class="section" id="sec-2">
+  <div class="section-title">Derece / Miktar zarfları</div>
+  <div class="section-sub">sehr · ziemlich · besonders · kaum · genug · viel zu · etwas · gar nicht · völlig · fast</div>
+  <div class="word-bank" id="bank-2">
+    <div class="word-bank-label">Kelime bankası — tıkla, sonra boşluğa yerleştir</div>
+  </div>
+  <div class="ex-list" id="list-2"></div>
+  <div class="btn-row">
+    <button class="btn primary" onclick="checkAll(2)">Kontrol et</button>
+    <button class="btn" onclick="showAnswers(2)">Cevapları göster</button>
+    <button class="btn" onclick="resetEx(2)">Sıfırla</button>
+  </div>
+  <div class="result-bar" id="result-2"></div>
+</div>
+
+<!-- SECTION 3: KİPLİK -->
+<div class="section" id="sec-3">
+  <div class="section-title">Kiplik zarfları</div>
+  <div class="section-sub">leider · glücklicherweise · wahrscheinlich · vielleicht · tatsächlich · eigentlich · natürlich · selbstverständlich · hoffentlich · unbedingt</div>
+  <div class="word-bank" id="bank-3">
+    <div class="word-bank-label">Kelime bankası — tıkla, sonra boşluğa yerleştir</div>
+  </div>
+  <div class="ex-list" id="list-3"></div>
+  <div class="btn-row">
+    <button class="btn primary" onclick="checkAll(3)">Kontrol et</button>
+    <button class="btn" onclick="showAnswers(3)">Cevapları göster</button>
+    <button class="btn" onclick="resetEx(3)">Sıfırla</button>
+  </div>
+  <div class="result-bar" id="result-3"></div>
+</div>
+
+<script>
+const allData = [
+  // 0 - SIKLIK
+  [
+    { before:"Ich trinke", answer:"immer", after:"Kaffee am Morgen.", tr:"Her sabah kahve içerim." },
+    { before:"Er geht", answer:"oft", after:"ins Kino.", tr:"O sık sık sinemaya gider." },
+    { before:"Wir essen", answer:"selten", after:"Fast Food.", tr:"Nadiren fast food yeriz." },
+    { before:"Sie liest", answer:"täglich", after:"die Nachrichten.", tr:"Her gün haberleri okur." },
+    { before:"Ich fahre", answer:"meistens", after:"mit dem Bus zur Arbeit.", tr:"Çoğunlukla işe otobüsle giderim." },
+    { before:"Er schläft", answer:"regelmäßig", after:"acht Stunden.", tr:"Düzenli olarak sekiz saat uyur." },
+    { before:"Wir treffen uns", answer:"wöchentlich", after:"zum Sport.", tr:"Haftada bir spor için buluşuruz." },
+    { before:"Ich gehe", answer:"fast nie", after:"zu Fuß in die Schule.", tr:"Okula neredeyse hiç yürüyerek gitmem." },
+    { before:"Sie raucht", answer:"nie", after:".", tr:"O hiç sigara içmez." },
+    { before:"Ich besuche meine Eltern", answer:"ab und zu", after:"am Wochenende.", tr:"Hafta sonları ara sıra ailemi ziyaret ederim." },
+    { before:"Er geht", answer:"manchmal", after:"allein ins Restaurant.", tr:"Bazen tek başına restorana gider." },
+    { before:"Sie besucht", answer:"gelegentlich", after:"das Theater.", tr:"Zaman zaman tiyatroya gider." },
+  ],
+  // 1 - ZAMAN
+  [
+    { before:"", answer:"früher", after:"hatte ich kein Smartphone.", tr:"Eskiden akıllı telefonum yoktu." },
+    { before:"Ich lerne Deutsch.", answer:"danach", after:"mache ich meine Hausaufgaben.", tr:"Almanca çalışıyorum. Ondan sonra ödevlerimi yapıyorum." },
+    { before:"", answer:"heutzutage", after:"kaufen viele Menschen online ein.", tr:"Günümüzde pek çok insan online alışveriş yapıyor." },
+    { before:"Wir ziehen", answer:"bald", after:"in eine neue Wohnung.", tr:"Yakında yeni bir daireye taşınıyoruz." },
+    { before:"Er hat seinen Job verloren.", answer:"seitdem", after:"sucht er eine neue Stelle.", tr:"İşini kaybetti. O zamandan beri yeni bir iş arıyor." },
+    { before:"Ich habe das Buch", answer:"schon", after:"gelesen.", tr:"O kitabı zaten okudum." },
+    { before:"Der Arzt kommt", answer:"sofort", after:"zu Ihnen.", tr:"Doktor hemen yanınıza geliyor." },
+    { before:"Sie wohnt", answer:"noch", after:"bei ihren Eltern.", tr:"Hâlâ ailesiyle birlikte yaşıyor." },
+    { before:"Ich bin", answer:"erst", after:"seit einer Woche hier.", tr:"Burada henüz bir haftadır buradayım." },
+    { before:"Er hat", answer:"inzwischen", after:"eine neue Arbeit gefunden.", tr:"Bu arada yeni bir iş buldu." },
+  ],
+  // 2 - DERECE
+  [
+    { before:"Das Essen war", answer:"sehr", after:"lecker.", tr:"Yemek çok lezzetliydi." },
+    { before:"Die Aufgabe war", answer:"ziemlich", after:"schwierig für mich.", tr:"Görev benim için oldukça zordu." },
+    { before:"Dieser Film ist", answer:"besonders", after:"interessant.", tr:"Bu film özellikle ilginç." },
+    { before:"Ich kann", answer:"kaum", after:"schlafen, weil es so laut ist.", tr:"Bu kadar gürültü olduğu için güçlükle uyuyabiliyorum." },
+    { before:"Er hat nicht", answer:"genug", after:"Geld für die Reise.", tr:"Seyahat için yeterince parası yok." },
+    { before:"Die Miete ist", answer:"viel zu", after:"hoch in dieser Stadt.", tr:"Bu şehirde kira çok fazla yüksek." },
+    { before:"Das Zimmer ist", answer:"etwas", after:"zu klein für uns.", tr:"Oda bizim için biraz çok küçük." },
+    { before:"Ich mag Sport", answer:"gar nicht", after:".", tr:"Sporu hiç sevmiyorum." },
+    { before:"Er hat seine Meinung", answer:"völlig", after:"geändert.", tr:"Görüşünü tamamen değiştirdi." },
+    { before:"Ich habe", answer:"fast", after:"alles verstanden.", tr:"Neredeyse her şeyi anladım." },
+  ],
+  // 3 - KİPLİK
+  [
+    { before:"", answer:"leider", after:"kann ich heute nicht kommen.", tr:"Maalesef bugün gelemiyorum." },
+    { before:"", answer:"glücklicherweise", after:"war niemand bei dem Unfall verletzt.", tr:"Neyse ki kazada kimse yaralanmadı." },
+    { before:"Es wird", answer:"wahrscheinlich", after:"morgen regnen.", tr:"Yarın muhtemelen yağmur yağacak." },
+    { before:"", answer:"vielleicht", after:"können wir uns am Wochenende treffen.", tr:"Belki hafta sonu buluşabiliriz." },
+    { before:"Ich habe", answer:"tatsächlich", after:"die Prüfung bestanden!", tr:"Sınavı gerçekten geçtim!" },
+    { before:"Ich wollte", answer:"eigentlich", after:"früher aufstehen, aber ich habe verschlafen.", tr:"Aslında daha erken kalkmak istiyordum ama uyuyakaldım." },
+    { before:"Du kannst", answer:"natürlich", after:"bei uns übernachten.", tr:"Tabii ki bizde kalabilirsin." },
+    { before:"", answer:"selbstverständlich", after:"helfe ich dir bei der Aufgabe.", tr:"Ödevinde sana yardım etmek elbette." },
+    { before:"", answer:"hoffentlich", after:"kommt der Brief noch heute an.", tr:"Umarım mektup bugün ulaşır." },
+    { before:"Du musst dieses Restaurant", answer:"unbedingt", after:"besuchen!", tr:"Bu restoranı mutlaka ziyaret etmelisin!" },
+  ]
+];
+
+// state
+const selected = [null, null, null, null];
+const answers = allData.map(d => new Array(d.length).fill(null));
+
+function chipId(secIdx, word) {
+  return `chip-${secIdx}-${word.replace(/ /g, '_')}`;
+}
+
+function buildBank(secIdx) {
+  const bank = document.getElementById(`bank-${secIdx}`);
+  const label = bank.querySelector('.word-bank-label');
+  bank.innerHTML = '';
+  bank.appendChild(label);
+  const words = [...new Set(allData[secIdx].map(e => e.answer))];
+  words.forEach(word => {
+    const chip = document.createElement('span');
+    chip.className = 'word-chip' + (answers[secIdx].includes(word) ? ' used' : '');
+    chip.id = chipId(secIdx, word);
+    chip.textContent = word;
+    chip.onclick = () => selectChip(secIdx, word);
+    bank.appendChild(chip);
+  });
+}
+
+function buildList(secIdx) {
+  const list = document.getElementById(`list-${secIdx}`);
+  list.innerHTML = '';
+  allData[secIdx].forEach((ex, i) => {
+    const div = document.createElement('div');
+    div.className = 'ex-item';
+    const val = answers[secIdx][i];
+    div.innerHTML = `
+      <span class="ex-num">${i + 1}.</span>
+      ${ex.before ? `<span>${ex.before}</span>` : ''}
+      <span class="drop-zone" id="dz-${secIdx}-${i}" onclick="placeTo(${secIdx},${i})">${val ? val : '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'}</span>
+      <span>${ex.after}</span>
+      <span class="tr-line">${ex.tr}</span>
+    `;
+    list.appendChild(div);
+  });
+}
+
+function render(secIdx) {
+  buildBank(secIdx);
+  buildList(secIdx);
+}
+
+function selectChip(secIdx, word) {
+  // deselect all chips in this section
+  document.querySelectorAll(`[id^="chip-${secIdx}-"]`).forEach(c => c.classList.remove('selected'));
+  if (selected[secIdx] === word) { selected[secIdx] = null; return; }
+  const chip = document.getElementById(chipId(secIdx, word));
+  if (chip && chip.classList.contains('used')) return;
+  selected[secIdx] = word;
+  if (chip) chip.classList.add('selected');
+}
+
+function placeTo(secIdx, i) {
+  const word = selected[secIdx];
+  if (!word) return;
+  // free old answer slot's chip
+  if (answers[secIdx][i]) {
+    const old = answers[secIdx][i];
+    const oldChip = document.getElementById(chipId(secIdx, old));
+    if (oldChip && !answers[secIdx].some((a, j) => j !== i && a === old)) {
+      oldChip.classList.remove('used');
+    }
+  }
+  answers[secIdx][i] = word;
+  const chip = document.getElementById(chipId(secIdx, word));
+  if (chip) { chip.classList.add('used'); chip.classList.remove('selected'); }
+  selected[secIdx] = null;
+  render(secIdx);
+}
+
+function checkAll(secIdx) {
+  let correct = 0;
+  allData[secIdx].forEach((ex, i) => {
+    const dz = document.getElementById(`dz-${secIdx}-${i}`);
+    if (!dz) return;
+    dz.classList.remove('correct', 'wrong', 'empty-hint');
+    if (!answers[secIdx][i]) { dz.classList.add('empty-hint'); return; }
+    if (answers[secIdx][i] === ex.answer) { dz.classList.add('correct'); correct++; }
+    else dz.classList.add('wrong');
+  });
+  const bar = document.getElementById(`result-${secIdx}`);
+  bar.style.display = 'block';
+  const total = allData[secIdx].length;
+  bar.textContent = `${correct} / ${total} doğru`;
+  bar.style.color = correct === total ? '#27500A' : correct >= total / 2 ? '#633806' : '#791F1F';
+}
+
+function showAnswers(secIdx) {
+  allData[secIdx].forEach((ex, i) => {
+    if (answers[secIdx][i] && answers[secIdx][i] !== ex.answer) {
+      const oldChip = document.getElementById(chipId(secIdx, answers[secIdx][i]));
+      if (oldChip) oldChip.classList.remove('used');
+    }
+    answers[secIdx][i] = ex.answer;
+  });
+  render(secIdx);
+  allData[secIdx].forEach((ex, i) => {
+    const dz = document.getElementById(`dz-${secIdx}-${i}`);
+    if (dz) { dz.classList.remove('wrong', 'empty-hint'); dz.classList.add('correct'); }
+    const chip = document.getElementById(chipId(secIdx, ex.answer));
+    if (chip) chip.classList.add('used');
+  });
+}
+
+function resetEx(secIdx) {
+  answers[secIdx] = new Array(allData[secIdx].length).fill(null);
+  selected[secIdx] = null;
+  render(secIdx);
+  document.querySelectorAll(`[id^="dz-${secIdx}-"]`).forEach(d => d.classList.remove('correct', 'wrong', 'empty-hint'));
+  document.getElementById(`result-${secIdx}`).style.display = 'none';
+}
+
+function showTab(idx) {
+  document.querySelectorAll('.section').forEach((s, i) => s.classList.toggle('active', i === idx));
+  document.querySelectorAll('.tab').forEach((t, i) => t.classList.toggle('active', i === idx));
+}
+
+// init all sections
+[0, 1, 2, 3].forEach(i => render(i));
+</script>
+</body>
+</html>
